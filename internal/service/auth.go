@@ -20,18 +20,27 @@ func NewAuthService(storage *postgres.PostgresStorage) *AuthService {
 	return &AuthService{storage: storage}
 }
 
-var ErrCantLogin = errors.New("wow")
+var (
+	ErrUserExists = errors.New("user alredy exists")
+	ErrInvalidCredentials = errors.New("invalid credentials")
+)
+
+
+
 
 
 func (s *AuthService)Register(email, password string) error {
 
 	user, err := s.storage.GetUserByEmail(email)
 
-	
+	if err == nil {
+		return ErrUserExists
+	}
+
 	if err != nil && err != sql.ErrNoRows {
 		return err
 	}
-
+	
 
 
 	hashedPassword, hashErr := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
@@ -56,12 +65,12 @@ func (s *AuthService)Register(email, password string) error {
 
 }
 
-func (s *AuthService) Login(email, password string) (bool, error) {
+func (s *AuthService) Login(email, password string) error {
 
 	user , err := s.storage.GetUserByEmail(email)
 
 	if err != nil {
-		return false, err
+		return ErrInvalidCredentials
 	}
 
 	errir := bcrypt.CompareHashAndPassword(
@@ -69,12 +78,10 @@ func (s *AuthService) Login(email, password string) (bool, error) {
 		[]byte(password),
 	)
 	if errir != nil {
-		return false, errir
+		return ErrInvalidCredentials
 	} 
 
 	
-	return true, ErrCantLogin
-
-
+	return nil
 
 }
