@@ -3,8 +3,6 @@ package service
 import (
 	"database/sql"
 	"errors"
-	"fmt"
-	"log"
 	"time"
 
 	"github.com/meis1kqt/auth/internal/models"
@@ -21,15 +19,11 @@ func NewAuthService(storage *postgres.PostgresStorage) *AuthService {
 }
 
 var (
-	ErrUserExists = errors.New("user alredy exists")
+	ErrUserExists         = errors.New("user alredy exists")
 	ErrInvalidCredentials = errors.New("invalid credentials")
 )
 
-
-
-
-
-func (s *AuthService)Register(email, password string) error {
+func (s *AuthService) Register(email, password string) error {
 
 	user, err := s.storage.GetUserByEmail(email)
 
@@ -40,34 +34,29 @@ func (s *AuthService)Register(email, password string) error {
 	if err != nil && err != sql.ErrNoRows {
 		return err
 	}
-	
-
 
 	hashedPassword, hashErr := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 
-		if hashErr != nil {
-			return hashErr
-		}
-		
-		
-		createErr := s.storage.CreateUser(&models.User{
-			Email: email,
-			PasswordHash: string(hashedPassword),
-			CreatedAt: time.Now(),
-		})
-		if createErr != nil {
-			return createErr
-		}
+	if hashErr != nil {
+		return hashErr
+	}
+
+	createErr := s.storage.CreateUser(&models.User{
+		Email:        email,
+		PasswordHash: string(hashedPassword),
+		CreatedAt:    time.Now(),
+	})
+	if createErr != nil {
+		return createErr
+	}
 
 	return nil
-	
-
 
 }
 
 func (s *AuthService) Login(email, password string) error {
 
-	user , err := s.storage.GetUserByEmail(email)
+	user, err := s.storage.GetUserByEmail(email)
 
 	if err != nil {
 		return ErrInvalidCredentials
@@ -79,9 +68,9 @@ func (s *AuthService) Login(email, password string) error {
 	)
 	if errir != nil {
 		return ErrInvalidCredentials
-	} 
+	}
 
-	
 	return nil
 
 }
+
